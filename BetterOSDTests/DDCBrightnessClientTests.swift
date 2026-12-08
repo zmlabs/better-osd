@@ -385,6 +385,33 @@ private final class FakeDDCTransport: DDCI2CTransport {
 @MainActor
 struct CompositeBrightnessClientTests {
     @Test
+    func alternatingAllDisplayAndTargetedKeysUsesLiveDDCBrightness() {
+        let displayID: CGDirectDisplayID = 42
+        let suite = "composite-tests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let transport = FakeDDCTransport(lastReadLuminance: (current: 88, max: 96))
+        let ddc = DDCBrightnessClient(
+            transportProvider: { _ in transport },
+            displayCandidateProvider: { (displayID, DDCBrightnessClient.displayKey(for: displayID)) },
+            defaults: defaults
+        )
+        let composite = CompositeBrightnessClient(
+            displayServices: FakeCompositeDisplayServices(hasControllable: false),
+            ddc: ddc,
+            activeDisplays: { [displayID] }
+        )
+        let controller = BrightnessKeyController(displayController: composite)
+
+        #expect(controller.handle(.brightnessUp, fineStep: false) == .consumed(didChange: true))
+        #expect(controller.handle(.brightnessDown, fineStep: false, targetDisplayID: displayID) == .consumed(didChange: true))
+        #expect(controller.handle(.brightnessUp, fineStep: false) == .consumed(didChange: true))
+        #expect(transport.writtenValues == [96, 88, 96])
+        #expect(composite.currentBrightness(ofDisplay: displayID) == 1)
+        #expect(controller.currentState.brightness == 1)
+    }
+
+    @Test
     func prefersDisplayServicesWhenControllableDisplayExists() {
         let displayServices = FakeCompositeDisplayServices(hasControllable: true)
         displayServices.controllableDisplayIDs = [7]  // built-in panel

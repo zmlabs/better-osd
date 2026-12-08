@@ -32,7 +32,7 @@ final class CompositeBrightnessClient: DisplayServicesBrightnessControlling, Tar
     init(
         displayServices: any DisplayServicesBrightnessControlling & DisplayServicesAvailabilityReporting & TargetedBrightnessControlling = DisplayServicesBrightnessClient(),
         ddc: DDCBrightnessClient = DDCBrightnessClient(),
-        activeDisplays: @escaping () -> [CGDirectDisplayID] = { CompositeBrightnessClient.systemActiveDisplayIDs() }
+        activeDisplays: @escaping () -> [CGDirectDisplayID] = { DisplayServicesBrightnessClient.systemActiveDisplayIDs() }
     ) {
         self.displayServices = displayServices
         self.ddc = ddc
@@ -56,14 +56,6 @@ final class CompositeBrightnessClient: DisplayServicesBrightnessControlling, Tar
             anySuccess = anySuccess || success
         }
         return anySuccess
-    }
-
-    private static func systemActiveDisplayIDs() -> [CGDirectDisplayID] {
-        var count: UInt32 = 0
-        CGGetActiveDisplayList(0, nil, &count)
-        var ids = Array(repeating: CGDirectDisplayID(), count: Int(count))
-        guard CGGetActiveDisplayList(count, &ids, &count) == .success else { return [] }
-        return ids
     }
 
     // MARK: - Per-display routing (⇧+brightness path)
