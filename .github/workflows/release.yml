@@ -129,7 +129,7 @@ jobs:
           name: BetterOSD-arm64-dmg
           path: "${{ env.DMG_PATH }}"
 
-      - name: Publish GitHub Release
+      - name: Upload to release draft or publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -137,4 +137,9 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           assets=("${{ env.DMG_PATH }}" "${{ env.UPDATES_DIR }}/appcast.xml" "${{ env.UPDATES_DIR }}"/*.delta)
-          gh release create "${{ github.ref_name }}" "${assets[@]}" --generate-notes
+          draft_tags=$(gh release list --limit 100 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName')
+          if grep -Fxq -- "$GITHUB_REF_NAME" <<< "$draft_tags"; then
+            gh release upload "$GITHUB_REF_NAME" "${assets[@]}"
+          else
+            gh release create "$GITHUB_REF_NAME" "${assets[@]}" --generate-notes
+          fi
