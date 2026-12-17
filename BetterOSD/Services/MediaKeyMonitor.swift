@@ -114,6 +114,10 @@ final class MediaKeyMonitor {
         }
     }
 
+    static let accessibilitySettingsURL = URL(
+        string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
+    )!
+
     func hasAccessibilityPermission() -> Bool {
         AXIsProcessTrusted()
     }
@@ -125,7 +129,15 @@ final class MediaKeyMonitor {
         _ = AXIsProcessTrustedWithOptions(options)
     }
 
-    func startAccessibilityPolling(interval: TimeInterval = 1.0, maxAttempts: Int = 60) {
+    func openAccessibilitySettings() {
+        openSettingsPane(Self.accessibilitySettingsURL)
+    }
+
+    func startAccessibilityPolling(
+        interval: TimeInterval = 1.0,
+        maxAttempts: Int = 60,
+        onGranted: (() -> Void)? = nil
+    ) {
         guard maxAttempts > 0 else { return }
 
         accessibilityPollTask?.cancel()
@@ -135,6 +147,7 @@ final class MediaKeyMonitor {
             for _ in 0 ..< maxAttempts {
                 if hasAccessibilityPermission() {
                     _ = start(promptAccessibility: false)
+                    onGranted?()
                     break
                 }
 

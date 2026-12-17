@@ -156,6 +156,25 @@ struct MediaKeyMonitorRoutingTests {
     }
 
     @Test
+    func openAccessibilitySettingsOpensPrivacyAccessibilityPane() {
+        var openedPanes: [URL] = []
+        let monitor = MediaKeyMonitor(
+            volumeKeyController: FakeVolumeKeyHandler(result: .passThrough),
+            brightnessKeyController: FakeBrightnessKeyHandler(
+                result: .passThrough,
+                currentState: BrightnessState(brightness: 0)
+            ),
+            openSettingsPane: { openedPanes.append($0) }
+        )
+
+        monitor.openAccessibilitySettings()
+
+        #expect(openedPanes.map(\.absoluteString) == [
+            "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"
+        ])
+    }
+
+    @Test
     func defaultVolumeControllerUsesInjectedHUDStore() {
         let audioController = FakeSystemAudioController()
         audioController.defaultDeviceID = 42

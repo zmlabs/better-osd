@@ -83,9 +83,15 @@ struct SettingsView: View {
             VStack(spacing: 20) {
                 if !accessibilityGranted {
                     AccessibilityPermissionBanner {
+                        guard !MediaKeyMonitor.shared.hasAccessibilityPermission() else {
+                            refreshAccessibilityStatus()
+                            return
+                        }
                         MediaKeyMonitor.shared.requestAccessibilityPermission()
-                        MediaKeyMonitor.shared.startAccessibilityPolling()
-                        refreshAccessibilityStatus()
+                        MediaKeyMonitor.shared.openAccessibilitySettings()
+                        MediaKeyMonitor.shared.startAccessibilityPolling {
+                            refreshAccessibilityStatus()
+                        }
                     }
                 }
 
