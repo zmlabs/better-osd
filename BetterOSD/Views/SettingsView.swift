@@ -77,6 +77,7 @@ struct SettingsView: View {
     @State private var previewType: SettingsPreviewType = .volume
     @State private var accessibilityGranted = false
     @State private var automaticallyDownloadsUpdates = false
+    @State private var isQuitHovered = false
 
     var body: some View {
         ScrollView {
@@ -396,6 +397,21 @@ struct SettingsView: View {
                 .underline()
             Text("·")
             Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0")")
+            Text("·")
+            Button {
+                NSApp.terminate(nil)
+            } label: {
+                Text("Quit")
+                    .foregroundStyle(isQuitHovered
+                        ? Color.red.mix(with: .gray, by: 0.55)
+                        : .secondary.opacity(0.5))
+                    .contentShape(Rectangle().inset(by: -4))
+            }
+            .buttonStyle(.plain)
+            .onHover { isQuitHovered = $0 }
+            .animation(.easeInOut(duration: 0.15), value: isQuitHovered)
+            .keyboardShortcut("q", modifiers: .command)
+            .help(Text(verbatim: "⌘Q"))
         }
         .font(.caption)
         .foregroundStyle(.secondary.opacity(0.5))

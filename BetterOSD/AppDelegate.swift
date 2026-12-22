@@ -169,6 +169,10 @@ class AppDelegate: NSObject, NSApplicationDelegate, SPUUpdaterDelegate, SPUStand
             settingsWindow?.toolbar = NSToolbar()
             settingsWindow?.toolbarStyle = .unifiedCompact
             settingsWindow?.contentView = hostingView
+            if let closeButton = settingsWindow?.standardWindowButton(.closeButton) {
+                closeButton.keyEquivalent = "w"
+                closeButton.keyEquivalentModifierMask = .command
+            }
             settingsWindow?.center()
             settingsWindow?.isReleasedWhenClosed = false
         }
